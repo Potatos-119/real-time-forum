@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ .Post.Title }}</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    {{template "nav" .}}
+
+    <main class="container" style="display: flex; justify-content: center;">
+      <section class="auth-card post-card">
+        <a class="auth-link" href="/">← Back to feed</a>
+
+        {{ if .IsOwner }}
+        <form method="post" action="/post?id={{ .Post.ID }}" style="margin: 12px 0 16px;">
+          <input type="hidden" name="action" value="delete_post" />
+          <input type="hidden" name="post_id" value="{{ .Post.ID }}" />
+          <button type="submit" class="btn btn-ghost" onclick="return confirm('Delete this post?');">Delete post</button>
+        </form>
+        {{ end }}
+
+        <article>
+          <h1>{{ .Post.Title }}</h1>
+          <ul>
+            {{ range .Post.Categories }}
+            <li class="category-pill">{{ .Name }}</li>
+            {{ end }}
+          </ul>
+          <p class="auth-subtitle">
+            Posted by {{ if .Post.Username }}{{ .Post.Username }}{{ else }}{{
+            .Post.UUID }}{{ end }} on {{ .Post.CreatedAt }}
+          </p>
+          <div class="post-content">
+            <p>{{ .Post.Content }}</p>
+          </div>
+
+          <div class="reaction-row">
+            <form method="post" action="/post?id={{ .Post.ID }}">
+              <input type="hidden" name="action" value="react_post" />
+              <input type="hidden" name="post_id" value="{{ .Post.ID }}" />
+              <input type="hidden" name="reaction" value="1" />
+              <button type="submit" class="reaction-btn">
+                👍 Like ({{ index .PostReactionCounts 1 }})
+              </button>
+            </form>
+            <form method="post" action="/post?id={{ .Post.ID }}">
+              <input type="hidden" name="action" value="react_post" />
+              <input type="hidden" name="post_id" value="{{ .Post.ID }}" />
+              <input type="hidden" name="reaction" value="-1" />
+              <button type="submit" class="reaction-btn">
+                👎 Dislike ({{ index .PostReactionCounts -1 }})
+              </button>
+            </form>
+            {{ if .PostUserReacted }}
+            <span class="reaction-pill"
+              >Your vote: {{ if eq .PostUserReaction 1 }}liked{{ else
+              }}disliked{{ end }}</span
+            >
+            {{ end }}
+          </div>
+        </article>
+
+        <section class="comment-section">
+          <h2>Comment</h2>
+          {{ if .LoggedIn }}
+          <form
+            class="auth-form"
+            method="post"
+            action="/post?id={{ .Post.ID }}"
+          >
+            <input type="hidden" name="action" value="comment" />
+            <input type="hidden" name="post_id" value="{{ .Post.ID }}" />
+            <textarea name="comment_content" rows="4" required></textarea>
+            <button type="submit" class="btn btn-accent">Post comment</button>
+          </form>
+          {{ else }}
+          <p>
+            <a class="auth-link" href="/login">Log in</a> to leave a comment or
+            react.
+          </p>
+          {{ end }}
+        </section>
+
+        <section class="comment-section">
+          <h2>Comments</h2>
+          {{ if .Comments }}
+          <ul class="comment-list">
+            {{ range .Comments }}
+            <li class="comment-item">
+              <div class="comment-meta">
+                <strong
+                  >{{ if .Username }}{{ .Username }}{{ else }}{{ .UUID }}{{ end
+                  }}</strong
+                >
+                <small>{{ .CreatedAt }}</small>
+              </div>
+              <p>{{ .Content }}</p>
+              <div class="reaction-row">
+                <form method="post" action="/post?id={{ $.Post.ID }}">
+                  <input type="hidden" name="action" value="react_comment" />
+                  <input type="hidden" name="post_id" value="{{ $.Post.ID }}" />
+                  <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                  <input type="hidden" name="reaction" value="1" />
+                  <button type="submit" class="reaction-btn">
+                    👍 Like ({{ index .ReactionCounts 1 }})
+                  </button>
+                </form>
+                <form method="post" action="/post?id={{ $.Post.ID }}">
+                  <input type="hidden" name="action" value="react_comment" />
+                  <input type="hidden" name="post_id" value="{{ $.Post.ID }}" />
+                  <input type="hidden" name="comment_id" value="{{ .ID }}" />
+                  <input type="hidden" name="reaction" value="-1" />
+                  <button type="submit" class="reaction-btn">
+                    👎 Dislike ({{ index .ReactionCounts -1 }})
+                  </button>
+                </form>
+                {{ if .UserReacted }}
+                <span class="reaction-pill"
+                  >Your vote: {{ if eq .UserReaction 1 }}liked{{ else
+                  }}disliked{{ end }}</span
+                >
+                {{ end }}
+              </div>
+            </li>
+            {{ end }}
+          </ul>
+          {{ else }}
+          <p>No comments yet.</p>
+          {{ end }}
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
