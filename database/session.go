@@ -9,6 +9,8 @@ import (
 	"github.com/gofrs/uuid"
 )
 
+const SessionDuration = 24 * time.Hour
+
 func CreateSession(UUID string) (string, error) {
 	_, err := DB.Exec("DELETE FROM sessions WHERE UUID = ?", UUID)
 	if err != nil {
@@ -16,7 +18,7 @@ func CreateSession(UUID string) (string, error) {
 	}
 
 	id := uuid.Must(uuid.NewV4()).String()
-	expiresAt := time.Now().Add(15 * time.Minute)
+	expiresAt := time.Now().Add(SessionDuration)
 
 	_, err = DB.Exec("INSERT INTO sessions (id, UUID, expiresAt) VALUES (?, ?, ?)", id, UUID, expiresAt)
 	if err != nil {

@@ -1,7 +1,11 @@
 CREATE TABLE IF NOT EXISTS users (
         UUID TEXT NOT NULL PRIMARY KEY,
         username TEXT UNIQUE,
-        email TEXT,
+        age INTEGER,
+        gender TEXT,
+        firstName TEXT,
+        lastName TEXT,
+        email TEXT UNIQUE,
         password TEXT
     );
 

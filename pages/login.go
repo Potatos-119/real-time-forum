@@ -64,7 +64,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			Value:    sessionToken,
 			Path:     "/",
 			HttpOnly: true,
-			MaxAge:   15 * 60,
+			MaxAge:   int(database.SessionDuration.Seconds()),
 		})
 
 		http.Redirect(w, r, "/", http.StatusSeeOther)
