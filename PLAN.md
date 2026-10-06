@@ -14,7 +14,7 @@ Tick a box (`- [☑️]`) when a task is done.
 One person does this on `main` and pushes. The other runs `git pull` before starting their branch.
 
 - [x] Add `.gitignore` with `*.db` and remove the committed `test.db` files from git
-- [ ] After the pull, each person creates their branch: `nasser/auth-posts` and `yousif/chat`
+- [x] After the pull, each person creates their branch: `nasser/auth-posts` and `yousif/chat`
 - [x] Switch SQLite driver from `modernc.org/sqlite` to `github.com/mattn/go-sqlite3` (`sql.Open("sqlite3", ...)`)
 - [x] Install gcc on both PCs (needed by mattn)
 - [x] Update Dockerfile: `CGO_ENABLED=1` + `apk add gcc musl-dev`
@@ -41,20 +41,20 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 
 | Owner | Method + path | Body / result |
 |---|---|---|
-| Nasser | `POST /api/register` | nickname, age, gender, firstName, lastName, email, password |
-| Nasser | `POST /api/login` | `{identifier, password}` (identifier = nickname or email) |
+| Nasser | `POST /api/register` | username, age, gender, firstName, lastName, email, password |
+| Nasser | `POST /api/login` | `{identifier, password}` (identifier = username or email) |
 | Nasser | `POST /api/logout` | clears the session + cookie |
-| Nasser | `GET /api/me` | `{id, nickname}` or 401 |
+| Nasser | `GET /api/me` | `{id, username}` or 401 |
 | Nasser | `GET /api/categories`, `GET /api/posts`, `POST /api/posts` | feed / create with categoryIds |
 | Nasser | `GET /api/posts/{id}` | post + its comments |
 | Nasser | `POST /api/posts/{id}/comments` | `{content}` |
-| Yousif | `GET /api/users` | `[{id, nickname, online, lastMessageAt}]`, sorted |
+| Yousif | `GET /api/users` | `[{id, username, online, lastMessageAt}]`, sorted |
 | Yousif | `GET /api/messages?with={id}&before={msgId}` | 10 messages |
 | Yousif | `GET /ws` | WebSocket upgrade (cookie auth) |
 
 ### WebSocket messages
 - client → server: `{type:"message", to, content}`
-- server → client: `{type:"message", id, from, fromNickname, to, content, createdAt}`
+- server → client: `{type:"message", id, from, fromUsername, to, content, createdAt}`
 - server → client: `{type:"presence", userId, online}`
 
 ### Where our two parts meet
@@ -68,10 +68,10 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 
 ### Backend
 - [ ] `database/user.go`: update `CreateUser` and `CheckUser` for the new fields
-- [ ] `database/user.go`: add `GetUserByIdentifier(identifier)` (`WHERE nickname = ? OR email = ?`)
+- [ ] `database/user.go`: add `GetUserByIdentifier(identifier)` (`WHERE username = ? OR email = ?`)
 - [ ] `middleware/auth.go`: add `RequireAuthAPI` that returns `401 {"error":...}` instead of redirecting
 - [ ] `api/auth.go`: register (validate all fields, email regex, age is a number, bcrypt hash)
-- [ ] `api/auth.go`: login with nickname or email
+- [ ] `api/auth.go`: login with username or email
 - [ ] `api/auth.go`: logout
 - [ ] `api/auth.go`: `GET /api/me`
 - [ ] `api/posts.go`: list posts, create post with categories, get one post (reuse `database/post.go`, `categories.go`)
@@ -99,7 +99,7 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 - [ ] `go get github.com/gorilla/websocket`
 - [ ] `database/message.go`: `SaveMessage`
 - [ ] `database/message.go`: `GetMessages(userA, userB, beforeID, limit=10)`
-- [ ] `database/message.go`: `GetChatUsers(me)`, sorted by last message, then alphabetical by nickname
+- [ ] `database/message.go`: `GetChatUsers(me)`, sorted by last message, then alphabetical by username
 - [ ] `ws/hub.go`: hub goroutine with `register` / `unregister` / `broadcast` channels
 - [ ] `ws/hub.go`: `map[userID]map[*Client]bool` (supports several tabs)
 - [ ] `ws/hub.go`: send `presence` when a user's first connection opens / last connection closes
@@ -117,7 +117,7 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 - [ ] `chat.js`: re-sort the sidebar when a new message arrives
 - [ ] `chat.js`: click a user → open chat window and load the last 10 messages
 - [ ] `chat.js`: scroll up → load 10 more with a throttle, a `loading` flag, and stop when fewer than 10 come back (keep the scroll position)
-- [ ] `chat.js`: each message shows the date and the sender's nickname
+- [ ] `chat.js`: each message shows the date and the sender's username
 - [ ] `chat.js`: notification / unread badge for messages from a closed chat
 - [ ] `chat.js`: only allow sending to online users
 - [ ] `style.css`: chat sidebar + chat window
@@ -138,7 +138,7 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 ## Testing before the audit
 - [ ] `go build ./... && go vet ./...` pass, `go run .` → `http://localhost:8080`
 - [ ] Register a user with all fields
-- [ ] Log in with the nickname, then with the email
+- [ ] Log in with the username, then with the email
 - [ ] Refresh the page and stay logged in
 - [ ] Log out from the feed, post and chat pages
 - [ ] Not logged in: only login/register reachable, `/api/posts` returns 401
