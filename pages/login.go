@@ -7,7 +7,6 @@ import (
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
-	_ "modernc.org/sqlite"
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {

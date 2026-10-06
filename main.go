@@ -4,8 +4,6 @@ import (
 	"forum/database"
 	"forum/routes"
 	"log"
-
-	_ "modernc.org/sqlite"
 )
 
 func main() {
