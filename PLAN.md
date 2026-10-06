@@ -67,8 +67,8 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 ## Nasser: auth, posts, comments, SPA shell
 
 ### Backend
-- [ ] `database/user.go`: update `CreateUser` and `CheckUser` for the new fields
-- [ ] `database/user.go`: add `GetUserByIdentifier(identifier)` (`WHERE username = ? OR email = ?`)
+- [x] `database/user.go`: update `CreateUser` and `CheckUser` for the new fields
+- [x] `database/user.go`: add `GetUserByIdentifier(identifier)` (`WHERE username = ? OR email = ?`)
 - [ ] `middleware/auth.go`: add `RequireAuthAPI` that returns `401 {"error":...}` instead of redirecting
 - [ ] `api/auth.go`: register (validate all fields, email regex, age is a number, bcrypt hash)
 - [ ] `api/auth.go`: login with username or email

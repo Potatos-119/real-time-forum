@@ -68,7 +68,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "/register?error=Something+went+wrong,+please+try+again+:+very+long+password", http.StatusSeeOther)
 			return
 		}
-		if err = database.CreateUser(username, email, password); err != nil {
+		if err = database.CreateUser(database.User{Username: username, Email: email, Password: password}); err != nil {
 			log.Println("Create user error:", err)
 			http.Redirect(w, r, "/register?error=Something+went+wrong,+please+try+again", http.StatusSeeOther)
 			return

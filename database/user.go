@@ -9,15 +9,23 @@ import (
 )
 
 type User struct {
-	UUID     string
-	Username string
-	Password string
+	UUID      string
+	Username  string
+	Age       int
+	Gender    string
+	FirstName string
+	LastName  string
+	Email     string
+	Password  string
 }
 
-func CreateUser(username string, email string, password string) error {
+func CreateUser(user User) error {
 	UID := uuid.Must(uuid.NewV4()).String()
 
-	_, err := DB.Exec("INSERT INTO users (UUID, username, email, password) VALUES (?, ?, ?, ?)", UID, username, email, password)
+	_, err := DB.Exec(
+		"INSERT INTO users (UUID, username, age, gender, firstName, lastName, email, password) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+		UID, user.Username, user.Age, user.Gender, user.FirstName, user.LastName, user.Email, user.Password,
+	)
 	if err != nil {
 		log.Println("sql error")
 
@@ -34,6 +42,24 @@ func GetUserByUsername(username string) (*User, error) {
 	err := DB.QueryRow(
 		"SELECT UUID, username, password FROM users WHERE username = ?",
 		username,
+	).Scan(&user.UUID, &user.Username, &user.Password)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, errors.New("user not found")
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+// identifier can be the username or the email
+func GetUserByIdentifier(identifier string) (*User, error) {
+	var user User
+
+	err := DB.QueryRow(
+		"SELECT UUID, username, password FROM users WHERE username = ? OR email = ?",
+		identifier, identifier,
 	).Scan(&user.UUID, &user.Username, &user.Password)
 	if err != nil {
 		if err == sql.ErrNoRows {
