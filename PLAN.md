@@ -13,14 +13,14 @@ Tick a box (`- [☑️]`) when a task is done.
 
 One person does this on `main` and pushes. The other runs `git pull` before starting their branch.
 
-- [ ] Add `.gitignore` with `*.db` and remove the committed `test.db` files from git
+- [x] Add `.gitignore` with `*.db` and remove the committed `test.db` files from git
 - [ ] After the pull, each person creates their branch: `nasser/auth-posts` and `yousif/chat`
-- [ ] Switch SQLite driver from `modernc.org/sqlite` to `github.com/mattn/go-sqlite3` (`sql.Open("sqlite3", ...)`)
+- [x] Switch SQLite driver from `modernc.org/sqlite` to `github.com/mattn/go-sqlite3` (`sql.Open("sqlite3", ...)`)
 - [ ] Install gcc on both PCs (needed by mattn)
-- [ ] Update Dockerfile: `CGO_ENABLED=1` + `apk add gcc musl-dev`
-- [ ] `users` table: `nickname` (replaces `username`), `age`, `gender`, `firstName`, `lastName`, `email UNIQUE`
-- [ ] Add `messages` table: `id, senderId, receiverId, content, createdAt` + index on `(senderId, receiverId, id)`
-- [ ] Delete the old db file once (schema changed)
+- [x] Update Dockerfile: `CGO_ENABLED=1` + `apk add gcc musl-dev`
+- [ ] `users` table: `username`, `age`, `gender`, `firstName`, `lastName`, `email UNIQUE`
+- [x] Add `messages` table: `id, senderId, receiverId, content, createdAt` + index on `(senderId, receiverId, id)`
+- [x] Delete the old db file once (schema changed)
 - [ ] Raise session length from 15 min to 24h (`database/session.go` + cookie `MaxAge`)
 - [ ] Both read the folder layout, API list and WebSocket messages below, and say if something should change
 

@@ -6,7 +6,6 @@ import (
 	"log"
 
 	"github.com/gofrs/uuid"
-	_ "modernc.org/sqlite"
 )
 
 type User struct {
@@ -93,10 +92,10 @@ func CheckUser(username string, email string) error {
 	).Scan(&dbUser, &dbEmail)
 
 	if err == sql.ErrNoRows {
-		return nil 
+		return nil
 	}
 	if err != nil {
-		return err 
+		return err
 	}
 	if dbUser == username {
 		return errors.New("username is already taken")

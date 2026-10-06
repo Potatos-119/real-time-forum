@@ -12,6 +12,16 @@ CREATE TABLE IF NOT EXISTS sessions (
         expiresAt DATETIME NOT NULL
     );
 
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    senderId TEXT NOT NULL REFERENCES users(UUID),
+    receiverId TEXT NOT NULL REFERENCES users(UUID),
+    content TEXT NOT NULL,
+    createdAt DATETIME NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_messages_sender_receiver_id
+    ON messages (senderId, receiverId, id);
 
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
