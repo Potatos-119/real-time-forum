@@ -13,7 +13,7 @@ Tick a box (`- [☑️]`) when a task is done.
 
 One person does this on `main` and pushes. The other runs `git pull` before starting their branch.
 
-- [ ] Add `.gitignore` with `*.db` and remove the committed `test.db` files from git
+- [x] Add `.gitignore` with `*.db` and remove the committed `test.db` files from git
 - [ ] After the pull, each person creates their branch: `nasser/auth-posts` and `yousif/chat`
 - [ ] Switch SQLite driver from `modernc.org/sqlite` to `github.com/mattn/go-sqlite3` (`sql.Open("sqlite3", ...)`)
 - [ ] Install gcc on both PCs (needed by mattn)
