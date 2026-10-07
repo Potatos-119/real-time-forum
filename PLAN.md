@@ -96,19 +96,19 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 ## Yousif: WebSockets and private messages
 
 ### Backend
-- [ ] `go get github.com/gorilla/websocket`
-- [ ] `database/message.go`: `SaveMessage`
-- [ ] `database/message.go`: `GetMessages(userA, userB, beforeID, limit=10)`
-- [ ] `database/message.go`: `GetChatUsers(me)`, sorted by last message, then alphabetical by username
-- [ ] `ws/hub.go`: hub goroutine with `register` / `unregister` / `broadcast` channels
-- [ ] `ws/hub.go`: `map[userID]map[*Client]bool` (supports several tabs)
-- [ ] `ws/hub.go`: send `presence` when a user's first connection opens / last connection closes
-- [ ] `ws/hub.go`: `DisconnectUser(id)` for logout
-- [ ] `ws/client.go`: `readPump` / `writePump`, `send chan []byte`, ping/pong
-- [ ] `ws/client.go`: on `message`, validate → `SaveMessage` → send to receiver and sender
-- [ ] `/ws` handler: check the session cookie before upgrading
-- [ ] `api/users.go`: chat user list with `online` from the hub
-- [ ] `api/messages.go`: message history endpoint
+- [x] `go get github.com/gorilla/websocket`
+- [x] `database/message.go`: `SaveMessage`
+- [x] `database/message.go`: `GetMessages(userA, userB, beforeID, limit=10)`
+- [x] `database/message.go`: `GetChatUsers(me)`, sorted by last message, then alphabetical by username
+- [x] `ws/hub.go`: hub goroutine with `register` / `unregister` / `broadcast` channels
+- [x] `ws/hub.go`: `map[userID]map[*Client]bool` (supports several tabs)
+- [x] `ws/hub.go`: send `presence` when a user's first connection opens / last connection closes
+- [x] `ws/hub.go`: `DisconnectUser(id)` for logout
+- [x] `ws/client.go`: `readPump` / `writePump`, `send chan []byte`, ping/pong
+- [x] `ws/client.go`: on `message`, validate → `SaveMessage` → send to receiver and sender
+- [x] `/ws` handler: check the session cookie before upgrading
+- [x] `api/users.go`: chat user list with `online` from the hub
+- [x] `api/messages.go`: message history endpoint
 
 ### Frontend
 - [ ] `ws.js`: connect, reconnect on close, handle messages by `type`
@@ -125,7 +125,7 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 ---
 
 ## Milestones
-- [ ] 1. Phase 0 pushed to `main` and pulled by both
+- [x] 1. Phase 0 pushed to `main` and pulled by both
 - [ ] 2. Nasser: auth API + SPA shell + login/register | Yousif: messages table + hub + `/ws`
 - [ ] 3. Chat hooked into the SPA shell (`startChat` / `stopChat`)
 - [ ] 4. Nasser: posts/comments | Yousif: history pagination + throttle + sorting

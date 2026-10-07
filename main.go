@@ -3,6 +3,7 @@ package main
 import (
 	"forum/database"
 	"forum/routes"
+	"forum/ws"
 	"log"
 )
 
@@ -13,5 +14,7 @@ func main() {
 		return
 	}
 	defer database.DB.Close()
-	routes.Route()
+	hub := ws.NewHub()
+	go hub.Run()
+	routes.Route(hub)
 }
