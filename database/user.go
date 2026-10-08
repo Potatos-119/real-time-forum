@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"log"
+	"strings"
 
 	"github.com/gofrs/uuid"
 )
@@ -57,10 +58,13 @@ func GetUserByUsername(username string) (*User, error) {
 func GetUserByIdentifier(identifier string) (*User, error) {
 	var user User
 
-	err := DB.QueryRow(
-		"SELECT UUID, username, password FROM users WHERE username = ? OR email = ?",
-		identifier, identifier,
-	).Scan(&user.UUID, &user.Username, &user.Password)
+	// search one column only, so a username can never match another user's email
+	query := "SELECT UUID, username, password FROM users WHERE username = ?"
+	if strings.Contains(identifier, "@") {
+		query = "SELECT UUID, username, password FROM users WHERE email = ?"
+	}
+
+	err := DB.QueryRow(query, identifier).Scan(&user.UUID, &user.Username, &user.Password)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, errors.New("user not found")

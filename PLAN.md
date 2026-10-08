@@ -27,7 +27,7 @@ One person does this on `main` and pushes. The other runs `git pull` before star
 ### Folder layout
 ```
 main.go, database/, middleware/
-api/        JSON handlers (Nasser: auth.go, posts.go, comments.go | Yousif: users.go, messages.go)
+api/        JSON handlers (Nasser: register.go, login.go, logout.go, me.go, posts.go, comments.go | Yousif: users.go, messages.go)
 ws/         hub.go, client.go (Yousif)
 static/index.html             (the only HTML file, Nasser)
 static/css/style.css          (shared, each person owns their section)
@@ -69,12 +69,12 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 ### Backend
 - [x] `database/user.go`: update `CreateUser` and `CheckUser` for the new fields
 - [x] `database/user.go`: add `GetUserByIdentifier(identifier)` (`WHERE username = ? OR email = ?`)
-- [ ] `middleware/auth.go`: add `RequireAuthAPI` that returns `401 {"error":...}` instead of redirecting
-- [ ] `api/auth.go`: register (validate all fields, email regex, age is a number, bcrypt hash)
-- [ ] `api/auth.go`: login with username or email
-- [ ] `api/auth.go`: logout
-- [ ] `api/auth.go`: `GET /api/me`
-- [ ] `api/posts.go`: list posts, create post with categories, get one post (reuse `database/post.go`, `categories.go`)
+- [x] `middleware/auth.go`: add `RequireAuthAPI` that returns `401 {"error":...}` instead of redirecting
+- [x] `api/register.go`: register (validate all fields, email regex, age is a number, bcrypt hash)
+- [x] `api/login.go`: login with username or email
+- [x] `api/logout.go`: logout
+- [x] `api/me.go`: `GET /api/me`
+- [x] `api/posts.go`: list posts, create post with categories, get one post (reuse `database/post.go`, `categories.go`)
 - [ ] `api/comments.go`: add comment (reuse `database/comment.go`)
 - [ ] Routes: serve `static/index.html` on `/` and mount `/api/...`
 

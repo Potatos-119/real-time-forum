@@ -27,6 +27,13 @@ func Route(hub *ws.Hub) {
 	http.HandleFunc("/profile/username", middleware.RequireAuth(pages.UpdateUsernameHandler))
 	http.HandleFunc("/profile/password", middleware.RequireAuth(pages.UpdatePasswordHandler))
 
+	http.HandleFunc("/api/register", api.RegisterHandler)
+	http.HandleFunc("/api/login", api.LoginHandler)
+	http.HandleFunc("/api/logout", api.LogoutHandler(hub))
+	http.HandleFunc("/api/me", middleware.RequireAuthAPI(api.MeHandler))
+	http.HandleFunc("/api/categories", middleware.RequireAuthAPI(api.CategoriesHandler))
+	http.HandleFunc("/api/posts", middleware.RequireAuthAPI(api.PostsHandler))
+	http.HandleFunc("/api/posts/{id}", middleware.RequireAuthAPI(api.PostHandler))
 	http.HandleFunc("/api/users", api.UsersHandler(hub))
 	http.HandleFunc("/api/messages", middleware.RequireAuthAPI(api.MessagesHandler))
 	http.HandleFunc("/ws", ws.Handler(hub))
