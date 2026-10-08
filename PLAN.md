@@ -111,16 +111,17 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 - [x] `api/messages.go`: message history endpoint
 
 ### Frontend
-- [ ] `ws.js`: connect, reconnect on close, handle messages by `type`
+- [x] `chat.js`: connect/reconnect WebSocket and handle message, presence and error events
 - [ ] `chat.js`: `startChat()` / `stopChat()`
-- [ ] `chat.js`: sidebar always visible, online/offline dots
+- [x] `chat.js`: people sidebar with online/offline dots and username search
 - [ ] `chat.js`: re-sort the sidebar when a new message arrives
-- [ ] `chat.js`: click a user → open chat window and load the last 10 messages
+- [x] `chat.js`: click a user → open chat window and load the last 10 messages
+- [x] `chat.js`: send and receive messages over WebSocket
 - [ ] `chat.js`: scroll up → load 10 more with a throttle, a `loading` flag, and stop when fewer than 10 come back (keep the scroll position)
-- [ ] `chat.js`: each message shows the date and the sender's username
+- [x] `chat.js`: each message shows the date and the sender's username
 - [ ] `chat.js`: notification / unread badge for messages from a closed chat
 - [ ] `chat.js`: only allow sending to online users
-- [ ] `style.css`: chat sidebar + chat window
+- [x] `style.css`: chat sidebar + chat window
 
 ---
 
