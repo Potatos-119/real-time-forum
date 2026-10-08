@@ -5,12 +5,12 @@ import (
 )
 
 type Comment struct {
-	ID        int
-	PostID    int
-	UUID      string
-	Username  string
-	Content   string
-	CreatedAt time.Time
+	ID        int       `json:"id"`
+	PostID    int       `json:"postId"`
+	UUID      string    `json:"userId"`
+	Username  string    `json:"username"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 func GetCommentsByPostID(postID int) ([]Comment, error) {
@@ -26,7 +26,7 @@ func GetCommentsByPostID(postID int) ([]Comment, error) {
 	}
 	defer rows.Close()
 
-	var comments []Comment
+	comments := []Comment{}
 	for rows.Next() {
 		var c Comment
 		err := rows.Scan(&c.ID, &c.PostID, &c.UUID, &c.Username, &c.Content, &c.CreatedAt)

@@ -1,8 +1,8 @@
 package database
 
 type Category struct {
-	ID   int
-	Name string
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 func GetCategories() ([]Category, error) {
@@ -16,7 +16,7 @@ func GetCategories() ([]Category, error) {
 	}
 	defer rows.Close()
 
-	var categories []Category
+	categories := []Category{}
 	for rows.Next() {
 		var category Category
 

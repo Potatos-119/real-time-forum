@@ -9,16 +9,16 @@ import (
 var ErrNotFound = errors.New("not found")
 
 type Post struct {
-	ID           int
-	UUID         string
-	Title        string
-	Content      string
-	Username     string
-	CreatedAt    time.Time
-	Likes        int
-	Dislikes     int
-	CommentCount int
-	Categories   []Category
+	ID           int        `json:"id"`
+	UUID         string     `json:"userId"`
+	Title        string     `json:"title"`
+	Content      string     `json:"content"`
+	Username     string     `json:"username"`
+	CreatedAt    time.Time  `json:"createdAt"`
+	Likes        int        `json:"likes"`
+	Dislikes     int        `json:"dislikes"`
+	CommentCount int        `json:"commentCount"`
+	Categories   []Category `json:"categories"`
 }
 
 func GetPosts() ([]Post, error) {
@@ -33,7 +33,7 @@ func GetPosts() ([]Post, error) {
 	}
 	defer rows.Close()
 
-	var posts []Post
+	posts := []Post{}
 	for rows.Next() {
 		var post Post
 
@@ -98,7 +98,7 @@ func GetCategoriesByPostID(postID int) ([]Category, error) {
 	}
 	defer rows.Close()
 
-	var categories []Category
+	categories := []Category{}
 	for rows.Next() {
 		var category Category
 		if err := rows.Scan(&category.ID, &category.Name); err != nil {
