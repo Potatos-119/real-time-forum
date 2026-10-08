@@ -18,6 +18,20 @@ type createPostRequest struct {
 	CategoryIDs []int  `json:"categoryIds"`
 }
 
+type commentDetailResponse struct {
+	database.Comment
+	Likes        int `json:"likes"`
+	Dislikes     int `json:"dislikes"`
+	UserReaction int `json:"userReaction"`
+}
+
+type postDetailResponse struct {
+	Post         database.Post           `json:"post"`
+	Comments     []commentDetailResponse `json:"comments"`
+	UserReaction int                     `json:"userReaction"`
+	IsOwner      bool                    `json:"isOwner"`
+}
+
 func CategoriesHandler(w http.ResponseWriter, r *http.Request) {
 	categories, err := database.GetCategories()
 	if err != nil {
@@ -92,15 +106,29 @@ func createPost(w http.ResponseWriter, r *http.Request) {
 
 // one post with its comments
 func PostHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
-		return
-	}
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {
 		writeError(w, http.StatusNotFound, "post not found")
 		return
 	}
+
+	if r.Method == http.MethodDelete {
+		userID, _ := r.Context().Value(middleware.UserIDKey).(string)
+		if err := database.DeletePost(id, userID); errors.Is(err, database.ErrNotFound) {
+			writeError(w, http.StatusForbidden, "you can only delete your own posts")
+			return
+		} else if err != nil {
+			writeError(w, http.StatusInternalServerError, "could not delete post")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "post deleted"})
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	userID, _ := r.Context().Value(middleware.UserIDKey).(string)
 
 	post, err := database.GetPostByID(id)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -130,6 +158,36 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	post.Likes = reactions[1]
 	post.Dislikes = reactions[-1]
+	userReaction, _, err := database.GetUserPostReaction(id, userID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not load post reaction")
+		return
+	}
 
-	writeJSON(w, http.StatusOK, map[string]any{"post": post, "comments": comments})
+	commentDetails := make([]commentDetailResponse, 0, len(comments))
+	for _, comment := range comments {
+		counts, err := database.GetCommentReactionCounts(comment.ID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "could not load comment reactions")
+			return
+		}
+		commentReaction, _, err := database.GetUserCommentReaction(comment.ID, userID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "could not load your comment reactions")
+			return
+		}
+		commentDetails = append(commentDetails, commentDetailResponse{
+			Comment:      comment,
+			Likes:        counts[1],
+			Dislikes:     counts[-1],
+			UserReaction: commentReaction,
+		})
+	}
+
+	writeJSON(w, http.StatusOK, postDetailResponse{
+		Post:         post,
+		Comments:     commentDetails,
+		UserReaction: userReaction,
+		IsOwner:      post.UUID == userID,
+	})
 }
