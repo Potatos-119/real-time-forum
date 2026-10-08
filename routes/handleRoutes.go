@@ -11,7 +11,13 @@ import (
 )
 
 func Route(hub *ws.Hub) {
-	http.HandleFunc("/", pages.HomeHandler)
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeFile(w, r, "static/index.html")
+	})
 	http.HandleFunc("/feed", pages.FeedHandler)
 	http.HandleFunc("/post", pages.PostHandler)
 
@@ -34,6 +40,7 @@ func Route(hub *ws.Hub) {
 	http.HandleFunc("/api/me", middleware.RequireAuthAPI(api.MeHandler))
 	http.HandleFunc("/api/categories", middleware.RequireAuthAPI(api.CategoriesHandler))
 	http.HandleFunc("/api/posts", middleware.RequireAuthAPI(api.PostsHandler))
+	http.HandleFunc("/api/posts/{id}/comments", middleware.RequireAuthAPI(api.CommentsHandler))
 	http.HandleFunc("/api/posts/{id}", middleware.RequireAuthAPI(api.PostHandler))
 	http.HandleFunc("/api/users", api.UsersHandler(hub))
 	http.HandleFunc("/api/messages", middleware.RequireAuthAPI(api.MessagesHandler))

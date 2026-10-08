@@ -75,21 +75,23 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 - [x] `api/logout.go`: logout
 - [x] `api/me.go`: `GET /api/me`
 - [x] `api/posts.go`: list posts, create post with categories, get one post (reuse `database/post.go`, `categories.go`)
-- [ ] `api/comments.go`: add comment (reuse `database/comment.go`)
-- [ ] Routes: serve `static/index.html` on `/` and mount `/api/...`
+- [x] `api/comments.go`: add comment (reuse `database/comment.go`)
+- [x] Routes: serve `static/index.html` on `/` and mount `/api/...`
 
 ### Frontend
-- [ ] `static/index.html`: nav with logout button (visible on every page), `#view`, chat placeholders
-- [ ] `router.js`: routes `#/login`, `#/register`, `#/`, `#/post/{id}`, `#/new`
-- [ ] `router.js`: guard: not logged in means only login/register
-- [ ] `api.js`: `fetch` wrapper (JSON, 401 → go to login)
-- [ ] `auth.js`: register form with all fields + error messages
-- [ ] `auth.js`: login form + logout
-- [ ] `posts.js`: feed list
-- [ ] `posts.js`: create post with category checkboxes
-- [ ] `posts.js`: post page with comments (comments only shown after clicking a post) + comment form
-- [ ] `style.css`: base layout (header, main, right chat column), forms, feed, post
-- [ ] Use `textContent` for user text (no `innerHTML` with user data)
+- [x] `static/index.html`: SPA shell with shared navigation, logout button and `#view`; chat UI mounts on its route
+- [x] `router.js`: routes `#/login`, `#/register`, `#/`, `#/post/{id}`, `#/new`, `#/chat`
+- [x] `router.js`: guard: not logged in means only login/register
+- [x] `api.js`: JSON fetch wrapper; expired sessions return to login
+- [x] `auth.js`: register form with all fields + error messages
+- [x] `auth.js`: login form + logout
+- [x] `posts.js`: feed list
+- [x] `posts.js`: create post with category checkboxes
+- [x] `posts.js`: post page with comments + comment form
+- [x] `style.css`: SPA layout, forms, feed, post and chat views
+- [x] Use `textContent` for user text (no `innerHTML` with user data)
+
+The SPA now handles auth, feed, post creation/detail/comments and chat from `/`. Legacy templates and page routes remain during migration; profile settings and reactions are not migrated yet.
 
 ---
 
@@ -112,7 +114,7 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 
 ### Frontend
 - [x] `chat.js`: connect/reconnect WebSocket and handle message, presence and error events
-- [ ] `chat.js`: `startChat()` / `stopChat()`
+- [x] `chat.js`: mount/unmount socket lifecycle when entering/leaving the chat route
 - [x] `chat.js`: people sidebar with online/offline dots and username search
 - [ ] `chat.js`: re-sort the sidebar when a new message arrives
 - [x] `chat.js`: click a user → open chat window and load the last 10 messages
@@ -127,8 +129,8 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 
 ## Milestones
 - [x] 1. Phase 0 pushed to `main` and pulled by both
-- [ ] 2. Nasser: auth API + SPA shell + login/register | Yousif: messages table + hub + `/ws`
-- [ ] 3. Chat hooked into the SPA shell (`startChat` / `stopChat`)
+- [x] 2. Nasser: auth API + SPA shell + login/register | Yousif: messages table + hub + `/ws`
+- [x] 3. Chat mounted and cleaned up with SPA route changes
 - [ ] 4. Nasser: posts/comments | Yousif: history pagination + throttle + sorting
 - [ ] 5. Remove old `templates/` and `pages/`, update README + Dockerfile
 - [ ] 6. Full test pass (below)
