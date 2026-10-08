@@ -17,6 +17,7 @@ func Route(hub *ws.Hub) {
 
 	http.HandleFunc("/register", pages.RegisterHandler)
 	http.HandleFunc("/login", pages.LoginHandler)
+	http.HandleFunc("/chat", middleware.RequireAuth(pages.ChatHandler))
 	http.HandleFunc("/createpost", middleware.RequireAuth(pages.CreatePostHandler))
 	http.HandleFunc("/logout", middleware.RequireAuth(func(w http.ResponseWriter, r *http.Request) {
 		userID, _ := r.Context().Value(middleware.UserIDKey).(string)

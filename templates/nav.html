@@ -7,6 +7,9 @@
  
         <div class="nav-links">
             <a href="/" class="nav-link">Home</a>
+            {{if .LoggedIn}}
+                <a href="/chat" class="nav-link">Chat</a>
+            {{end}}
         </div>
  
         <div class="nav-auth">

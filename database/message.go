@@ -85,10 +85,11 @@ func GetChatUsers(userID string) ([]ChatUser, error) {
 	rows, err := DB.Query(`
 		SELECT u.UUID, u.username,
 			(SELECT MAX(m.createdAt) FROM messages m
-			 WHERE (m.senderId = u.UUID AND m.receiverId = ?) OR (m.senderId = ? AND m.receiverId = u.UUID))
+			 WHERE (m.senderId = u.UUID AND m.receiverId = ?) OR (m.senderId = ? AND m.receiverId = u.UUID)) AS lastMessageAt
 		FROM users u
 		WHERE u.UUID != ?
-		ORDER BY 3 IS NULL, 3 DESC, u.username COLLATE NOCASE ASC
+		ORDER BY CASE WHEN lastMessageAt IS NULL THEN 1 ELSE 0 END,
+			lastMessageAt DESC, u.username COLLATE NOCASE ASC
 	`, userID, userID, userID)
 	if err != nil {
 		return nil, err
