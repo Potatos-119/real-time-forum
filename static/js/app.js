@@ -3,6 +3,7 @@ import { renderLogin, renderRegister } from "./auth.js";
 import { mountChat } from "./chat.js";
 import { currentRoute, navigate } from "./router.js";
 import { renderFeed, renderNewPost, renderPost } from "./posts.js";
+import { renderProfile } from "./profile.js";
 
 const view = document.querySelector("#view");
 const status = document.querySelector("#app-status");
@@ -75,7 +76,10 @@ async function renderRoute() {
                 state.cleanupView = mountChat(view, state.user);
                 break;
             case "profile":
-                renderProfileFallback();
+                await renderProfile(view, (username) => {
+                    state.user.username = username;
+                    updateNavigation();
+                });
                 break;
             default:
                 renderNotFound();
@@ -83,15 +87,6 @@ async function renderRoute() {
     } catch (error) {
         showRouteError(error);
     }
-}
-
-function renderProfileFallback() {
-    view.innerHTML = `
-        <section class="auth-shell"><div class="auth-card">
-            <p class="chat-eyebrow">YOUR ACCOUNT</p><h1>Profile settings</h1>
-            <p class="auth-subtitle">Profile settings are still on the existing account page during migration.</p>
-            <a class="btn btn-accent" href="/profile">Open account settings</a>
-        </div></section>`;
 }
 
 function renderNotFound() {

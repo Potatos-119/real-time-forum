@@ -8,7 +8,7 @@ function showError(view, message) {
     view.replaceChildren(alert);
 }
 
-function addPostCard(parent, post) {
+export function addPostCard(parent, post) {
     const card = document.createElement("article");
     card.className = "card spa-post-card";
     const meta = document.createElement("div");
@@ -172,7 +172,7 @@ export async function renderNewPost(view) {
 export async function renderPost(view, postID) {
     view.innerHTML = `<section class="feed-container post-page"><p class="chat-muted">Loading post...</p></section>`;
     try {
-        const { post, comments } = await api(`/api/posts/${postID}`);
+        const { post, comments, userReaction, isOwner } = await api(`/api/posts/${postID}`);
         const page = document.createElement("section");
         page.className = "feed-container post-page";
         const back = document.createElement("a");
@@ -181,6 +181,45 @@ export async function renderPost(view, postID) {
         back.textContent = "Back to posts";
         page.append(back);
         addPostCard(page, post);
+
+        const postActions = document.createElement("div");
+        postActions.className = "reaction-row spa-reactions";
+        const likePost = document.createElement("button");
+        likePost.className = "reaction-btn" + (userReaction === 1 ? " is-active" : "");
+        likePost.type = "button";
+        likePost.textContent = `Like (${post.likes})`;
+        const dislikePost = document.createElement("button");
+        dislikePost.className = "reaction-btn" + (userReaction === -1 ? " is-active" : "");
+        dislikePost.type = "button";
+        dislikePost.textContent = `Dislike (${post.dislikes})`;
+        postActions.append(likePost, dislikePost);
+        if (isOwner) {
+            const deletePost = document.createElement("button");
+            deletePost.className = "btn btn-ghost spa-delete-post";
+            deletePost.type = "button";
+            deletePost.textContent = "Delete post";
+            postActions.append(deletePost);
+            deletePost.addEventListener("click", async () => {
+                if (!window.confirm("Delete this post?")) return;
+                try {
+                    await api(`/api/posts/${postID}`, { method: "DELETE" });
+                    navigate("/");
+                } catch (error) {
+                    showError(view, error.message);
+                }
+            });
+        }
+        const submitPostReaction = async (reaction) => {
+            try {
+                await api(`/api/posts/${postID}/reactions`, { method: "POST", body: { reaction } });
+                await renderPost(view, postID);
+            } catch (error) {
+                showError(view, error.message);
+            }
+        };
+        likePost.addEventListener("click", () => submitPostReaction(1));
+        dislikePost.addEventListener("click", () => submitPostReaction(-1));
+        page.append(postActions);
 
         const section = document.createElement("section");
         section.className = "comment-section";
@@ -200,6 +239,35 @@ export async function renderPost(view, postID) {
             const content = document.createElement("p");
             content.textContent = comment.content;
             article.append(meta, content);
+
+            const reactions = document.createElement("div");
+            reactions.className = "reaction-row spa-reactions";
+            const like = document.createElement("button");
+            like.className = "reaction-btn" + (comment.userReaction === 1 ? " is-active" : "");
+            like.type = "button";
+            like.textContent = `Like (${comment.likes})`;
+            const dislike = document.createElement("button");
+            dislike.className = "reaction-btn" + (comment.userReaction === -1 ? " is-active" : "");
+            dislike.type = "button";
+            dislike.textContent = `Dislike (${comment.dislikes})`;
+            like.addEventListener("click", async () => {
+                try {
+                    await api(`/api/comments/${comment.id}/reactions`, { method: "POST", body: { reaction: 1 } });
+                    await renderPost(view, postID);
+                } catch (error) {
+                    showError(view, error.message);
+                }
+            });
+            dislike.addEventListener("click", async () => {
+                try {
+                    await api(`/api/comments/${comment.id}/reactions`, { method: "POST", body: { reaction: -1 } });
+                    await renderPost(view, postID);
+                } catch (error) {
+                    showError(view, error.message);
+                }
+            });
+            reactions.append(like, dislike);
+            article.append(reactions);
             section.append(article);
         });
 

@@ -756,6 +756,14 @@ iframe{
 .register-fields > div { display: flex; flex-direction: column; gap: 7px; }
 .spa-category-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .spa-comment-form { margin-top: 20px; }
+.spa-profile .tab-label { border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; }
+.spa-profile .tab-label.is-current { color: var(--accent); border-bottom-color: var(--accent); }
+.spa-profile .tab-panel:not([hidden]) { display: block; }
+.profile-setting { max-width: 720px; }
+.profile-setting h2 { margin: 0 0 14px; font-size: 1.2rem; }
+.spa-reactions { margin: 12px 0; }
+.spa-reactions .is-active { border-color: var(--accent); color: var(--accent); background: var(--accent-muted); }
+.spa-delete-post { margin-left: auto; }
 .spa-error { width: min(100% - 40px, 900px); margin: 24px auto; }
 .app-status { position: fixed; right: 18px; bottom: 18px; z-index: 30; max-width: min(420px, calc(100vw - 36px)); padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #0005; }
 

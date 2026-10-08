@@ -38,6 +38,17 @@ func GetCommentsByPostID(postID int) ([]Comment, error) {
 	return comments, rows.Err()
 }
 
+func GetCommentByID(commentID int) (Comment, error) {
+	var comment Comment
+	err := DB.QueryRow(`
+		SELECT comments.id, comments.postId, comments.UUID, COALESCE(users.username, comments.UUID), comments.content, comments.createdAt
+		FROM comments
+		LEFT JOIN users ON users.UUID = comments.UUID
+		WHERE comments.id = ?
+	`, commentID).Scan(&comment.ID, &comment.PostID, &comment.UUID, &comment.Username, &comment.Content, &comment.CreatedAt)
+	return comment, err
+}
+
 func GetCommentCountByPostID(postID int) (int, error) {
 	var count int
 	err := DB.QueryRow(`

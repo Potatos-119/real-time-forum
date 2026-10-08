@@ -30,11 +30,11 @@ main.go, database/, middleware/
 api/        JSON handlers (Nasser: register.go, login.go, logout.go, me.go, posts.go, comments.go | Yousif: users.go, messages.go)
 ws/         hub.go, client.go (Yousif)
 static/index.html             (the only HTML file, Nasser)
-static/css/style.css          (shared, each person owns their section)
-static/js/app.js, router.js, api.js, auth.js, posts.js   (Nasser)
-static/js/ws.js, chat.js                                 (Yousif)
+static/style.css              (shared, each person owns their section)
+static/js/app.js, router.js, api.js, auth.js, posts.js, profile.js
+static/js/chat.js             (WebSocket connection and chat UI)
 ```
-We delete the old `templates/` and `pages/` at the end, after the new code replaces them.
+The old `templates/` and `pages/` have been removed. Legacy page URLs redirect into the SPA.
 
 ### API list
 Everything returns JSON. The server checks the `session_token` cookie and answers `401` if you're not logged in.
@@ -48,6 +48,9 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 | Nasser | `GET /api/categories`, `GET /api/posts`, `POST /api/posts` | feed / create with categoryIds |
 | Nasser | `GET /api/posts/{id}` | post + its comments |
 | Nasser | `POST /api/posts/{id}/comments` | `{content}` |
+| Nasser | `POST /api/posts/{id}/reactions`, `POST /api/comments/{id}/reactions` | `{reaction: 1 or -1}` |
+| Nasser | `DELETE /api/posts/{id}` | delete own post |
+| Nasser | `GET /api/profile`, `POST /api/profile/username`, `POST /api/profile/password` | profile + account updates |
 | Yousif | `GET /api/users` | `[{id, username, online, lastMessageAt}]`, sorted |
 | Yousif | `GET /api/messages?with={id}&before={msgId}` | 10 messages |
 | Yousif | `GET /ws` | WebSocket upgrade (cookie auth) |
@@ -58,8 +61,8 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 - server → client: `{type:"presence", userId, online}`
 
 ### Where our two parts meet
-- `auth.js` calls `window.startChat()` after login (or on page load when `/api/me` is valid) and `window.stopChat()` on logout
-- `index.html` has `<main id="view">` (Nasser) and `<aside id="chat-sidebar">` + `<section id="chat-window">` (Yousif)
+- `app.js` mounts chat on `#/chat` and closes its socket when leaving the route
+- `index.html` has the shared navigation and `<main id="view">`; chat markup is mounted into that view
 - Logout calls `ws.DisconnectUser(id)` to close that user's sockets
 
 ---
@@ -80,18 +83,19 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 
 ### Frontend
 - [x] `static/index.html`: SPA shell with shared navigation, logout button and `#view`; chat UI mounts on its route
-- [x] `router.js`: routes `#/login`, `#/register`, `#/`, `#/post/{id}`, `#/new`, `#/chat`
+- [x] `router.js`: routes `#/login`, `#/register`, `#/`, `#/post/{id}`, `#/new`, `#/chat`, `#/profile`
 - [x] `router.js`: guard: not logged in means only login/register
 - [x] `api.js`: JSON fetch wrapper; expired sessions return to login
 - [x] `auth.js`: register form with all fields + error messages
 - [x] `auth.js`: login form + logout
 - [x] `posts.js`: feed list
 - [x] `posts.js`: create post with category checkboxes
-- [x] `posts.js`: post page with comments + comment form
+- [x] `posts.js`: post page with comments, reactions, owner delete + comment form
+- [x] `profile.js`: profile tabs, liked posts, username/password settings
 - [x] `style.css`: SPA layout, forms, feed, post and chat views
 - [x] Use `textContent` for user text (no `innerHTML` with user data)
 
-The SPA now handles auth, feed, post creation/detail/comments and chat from `/`. Legacy templates and page routes remain during migration; profile settings and reactions are not migrated yet.
+The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, profile and chat from `/`. Only `static/index.html` is served as an application page; legacy page URLs redirect into it.
 
 ---
 
@@ -131,20 +135,20 @@ The SPA now handles auth, feed, post creation/detail/comments and chat from `/`.
 - [x] 1. Phase 0 pushed to `main` and pulled by both
 - [x] 2. Nasser: auth API + SPA shell + login/register | Yousif: messages table + hub + `/ws`
 - [x] 3. Chat mounted and cleaned up with SPA route changes
-- [ ] 4. Nasser: posts/comments | Yousif: history pagination + throttle + sorting
-- [ ] 5. Remove old `templates/` and `pages/`, update README + Dockerfile
+- [ ] 4. Nasser: posts/comments complete | Yousif: history pagination + throttle + sorting remain
+- [x] 5. Remove old `templates/` and `pages/`, update README + Dockerfile
 - [ ] 6. Full test pass (below)
-- [ ] 7. Optional: JS UI for likes and profile (backend already exists)
+- [x] 7. Optional: JS UI for likes and profile
 
 ---
 
 ## Testing before the audit
-- [ ] `go build ./... && go vet ./...` pass, `go run .` → `http://localhost:8080`
+- [x] `go build ./... && go vet ./...` pass, `go run .` → `http://localhost:8080`
 - [ ] Register a user with all fields
 - [ ] Log in with the username, then with the email
 - [ ] Refresh the page and stay logged in
 - [ ] Log out from the feed, post and chat pages
-- [ ] Not logged in: only login/register reachable, `/api/posts` returns 401
+- [x] Not logged in: only login/register reachable, `/api/posts` returns 401
 - [ ] Create a post with 2 categories; it shows in the feed
 - [ ] Comments appear only after clicking a post
 - [ ] Two browsers (normal + incognito): user B shows online for A, offline after closing the tab
