@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE INDEX IF NOT EXISTS idx_messages_sender_receiver_id
     ON messages (senderId, receiverId, id);
 
+-- lastReadId = id of the last message from otherId that userId has seen
+CREATE TABLE IF NOT EXISTS message_reads (
+    userId TEXT NOT NULL REFERENCES users(UUID),
+    otherId TEXT NOT NULL REFERENCES users(UUID),
+    lastReadId INTEGER NOT NULL,
+    PRIMARY KEY (userId, otherId)
+);
+
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     UUID TEXT NOT NULL REFERENCES users(UUID),

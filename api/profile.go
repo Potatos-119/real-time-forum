@@ -60,10 +60,16 @@ func UpdateProfileUsernameHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	request.Username = strings.TrimSpace(request.Username)
 	if !usernameRegex.MatchString(request.Username) {
-		writeError(w, http.StatusBadRequest, "username must be 3 to 30 letters, numbers, dots, dashes or underscores")
+		writeError(w, http.StatusBadRequest, "username must be 3 to 30 letters, numbers, dots, dashes or underscores, and start with a letter or number")
 		return
 	}
 	userID, _ := r.Context().Value(middleware.UserIDKey).(string)
+	// changing only upper/lower case of your own name is fine, taking someone else's is not
+	current, _ := database.GetUsernameByUUID(userID)
+	if !strings.EqualFold(current, request.Username) && database.CheckUser(request.Username, "") != nil {
+		writeError(w, http.StatusConflict, "that username is already taken")
+		return
+	}
 	if err := database.UpdateUsername(userID, request.Username); err != nil {
 		writeError(w, http.StatusConflict, "that username is already taken")
 		return
@@ -84,12 +90,8 @@ func UpdateProfilePasswordHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if request.NewPassword == "" {
-		writeError(w, http.StatusBadRequest, "new password cannot be empty")
-		return
-	}
-	if len(request.NewPassword) > 72 {
-		writeError(w, http.StatusBadRequest, "password is too long")
+	if problem := checkPassword(request.NewPassword); problem != "" {
+		writeError(w, http.StatusBadRequest, problem)
 		return
 	}
 	userID, _ := r.Context().Value(middleware.UserIDKey).(string)
@@ -98,7 +100,7 @@ func UpdateProfilePasswordHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	// not 401: the frontend treats 401 as "session expired" and would log the user out
+	// 400 and not 401, because the frontend logs the user out on any 401
 	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(request.CurrentPassword)) != nil {
 		writeError(w, http.StatusBadRequest, "current password is incorrect")
 		return

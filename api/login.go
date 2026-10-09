@@ -27,12 +27,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Identifier = strings.TrimSpace(req.Identifier)
+	if strings.Contains(req.Identifier, "@") {
+		req.Identifier = strings.ToLower(req.Identifier)
+	}
 	if req.Identifier == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "please fill in all fields")
 		return
 	}
 
-	// same error for a wrong username and a wrong password, so nobody can guess which one exists
+	// same message for both cases so people can't check which usernames exist
 	user, err := database.GetUserByIdentifier(req.Identifier)
 	if err != nil {
 		writeError(w, http.StatusUnauthorized, "invalid username or password")

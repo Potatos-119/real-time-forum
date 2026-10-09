@@ -18,6 +18,8 @@ type ChatUser struct {
 	UUID          string  `json:"id"`
 	Username      string  `json:"username"`
 	LastMessageAt *string `json:"lastMessageAt"`
+	Unread        int     `json:"unread"`
+	SeenID        int64   `json:"seenId"`
 }
 
 func SaveMessage(senderID, receiverID, content string) (*Message, error) {
@@ -85,12 +87,16 @@ func GetChatUsers(userID string) ([]ChatUser, error) {
 	rows, err := DB.Query(`
 		SELECT u.UUID, u.username,
 			(SELECT MAX(m.createdAt) FROM messages m
-			 WHERE (m.senderId = u.UUID AND m.receiverId = ?) OR (m.senderId = ? AND m.receiverId = u.UUID)) AS lastMessageAt
+			 WHERE (m.senderId = u.UUID AND m.receiverId = ?) OR (m.senderId = ? AND m.receiverId = u.UUID)) AS lastMessageAt,
+			(SELECT COUNT(*) FROM messages m
+			 WHERE m.senderId = u.UUID AND m.receiverId = ?
+			   AND m.id > COALESCE((SELECT r.lastReadId FROM message_reads r WHERE r.userId = ? AND r.otherId = u.UUID), 0)) AS unread,
+			COALESCE((SELECT r.lastReadId FROM message_reads r WHERE r.userId = u.UUID AND r.otherId = ?), 0) AS seenId
 		FROM users u
 		WHERE u.UUID != ?
 		ORDER BY CASE WHEN lastMessageAt IS NULL THEN 1 ELSE 0 END,
 			lastMessageAt DESC, u.username COLLATE NOCASE ASC
-	`, userID, userID, userID)
+	`, userID, userID, userID, userID, userID, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +106,7 @@ func GetChatUsers(userID string) ([]ChatUser, error) {
 	for rows.Next() {
 		var user ChatUser
 		var lastMessageAt sql.NullString
-		if err := rows.Scan(&user.UUID, &user.Username, &lastMessageAt); err != nil {
+		if err := rows.Scan(&user.UUID, &user.Username, &lastMessageAt, &user.Unread, &user.SeenID); err != nil {
 			return nil, err
 		}
 		if lastMessageAt.Valid {
@@ -109,4 +115,23 @@ func GetChatUsers(userID string) ([]ChatUser, error) {
 		users = append(users, user)
 	}
 	return users, rows.Err()
+}
+
+// marks otherID's messages to userID as read and returns the newest message id
+func MarkMessagesRead(userID, otherID string) (int64, error) {
+	var lastReadID int64
+	err := DB.QueryRow(
+		"SELECT COALESCE(MAX(id), 0) FROM messages WHERE senderId = ? AND receiverId = ?",
+		otherID, userID,
+	).Scan(&lastReadID)
+	if err != nil {
+		return 0, err
+	}
+
+	_, err = DB.Exec(`
+		INSERT INTO message_reads (userId, otherId, lastReadId)
+		VALUES (?, ?, ?)
+		ON CONFLICT(userId, otherId) DO UPDATE SET lastReadId = excluded.lastReadId
+	`, userID, otherID, lastReadID)
+	return lastReadID, err
 }

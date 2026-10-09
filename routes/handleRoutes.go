@@ -66,6 +66,7 @@ func Route(hub *ws.Hub) {
 	http.HandleFunc("/api/profile/password", middleware.RequireAuthAPI(api.UpdateProfilePasswordHandler))
 	http.HandleFunc("/api/users", api.UsersHandler(hub))
 	http.HandleFunc("/api/messages", middleware.RequireAuthAPI(api.MessagesHandler))
+	http.HandleFunc("/api/messages/read", middleware.RequireAuthAPI(api.MessagesReadHandler(hub)))
 	http.HandleFunc("/ws", ws.Handler(hub))
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))

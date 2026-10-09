@@ -1,13 +1,13 @@
 import { api } from "./api.js";
 import { renderLogin, renderRegister } from "./auth.js";
-import { mountChat } from "./chat.js";
+import { mountChat, startChat, stopChat } from "./chat.js";
 import { currentRoute, navigate } from "./router.js";
 import { renderFeed, renderNewPost, renderPost } from "./posts.js";
 import { renderProfile } from "./profile.js";
 
 const view = document.querySelector("#view");
 const status = document.querySelector("#app-status");
-const state = { user: null, cleanupView: null };
+const state = { user: null, cleanupView: null, renderID: 0 };
 
 function updateNavigation() {
     document.querySelectorAll("[data-auth-only]").forEach((element) => {
@@ -21,10 +21,15 @@ function updateNavigation() {
     document.querySelector("[data-nav-avatar]").textContent = state.user?.username?.slice(0, 1).toUpperCase() || "";
 }
 
+function clearUser() {
+    stopChat();
+    state.user = null;
+    updateNavigation();
+}
+
 function showRouteError(error) {
     if (error.status === 401) {
-        state.user = null;
-        updateNavigation();
+        clearUser();
         navigate("/login", true);
         return;
     }
@@ -36,6 +41,7 @@ function showRouteError(error) {
 }
 
 async function renderRoute() {
+    const renderID = ++state.renderID;
     if (state.cleanupView) {
         state.cleanupView();
         state.cleanupView = null;
@@ -52,48 +58,56 @@ async function renderRoute() {
         return;
     }
 
+    // every page gets its own container, so a slow page that finishes late
+    // draws into the old one and not over the new page
+    const page = document.createElement("div");
+    page.className = "spa-page";
+    view.replaceChildren(page);
+
     try {
         switch (route.name) {
             case "login":
-                renderLogin(view, (user) => {
+                renderLogin(page, (user) => {
                     state.user = user;
                     updateNavigation();
+                    startChat(user);
                 });
                 break;
             case "register":
-                renderRegister(view);
+                renderRegister(page);
                 break;
             case "feed":
-                await renderFeed(view);
+                await renderFeed(page);
                 break;
             case "new-post":
-                await renderNewPost(view);
+                await renderNewPost(page);
                 break;
             case "post":
-                await renderPost(view, route.id);
+                await renderPost(page, route.id);
                 break;
             case "chat":
-                state.cleanupView = mountChat(view, state.user);
+                state.cleanupView = mountChat(page, state.user);
                 break;
             case "profile":
-                await renderProfile(view, (username) => {
+                await renderProfile(page, (username) => {
                     state.user.username = username;
                     updateNavigation();
                 });
                 break;
             default:
-                renderNotFound();
+                renderNotFound(page);
         }
     } catch (error) {
-        showRouteError(error);
+        if (renderID === state.renderID) showRouteError(error);
     }
 }
 
-function renderNotFound() {
-    view.innerHTML = `<section class="auth-shell"><div class="auth-card"><h1>Page not found</h1><a class="auth-link" href="#/">Return to the feed</a></div></section>`;
+function renderNotFound(page) {
+    page.innerHTML = `<section class="auth-shell"><div class="auth-card"><h1>Page not found</h1><a class="auth-link" href="#/">Return to the feed</a></div></section>`;
 }
 
 document.querySelector("[data-logout]").addEventListener("click", async () => {
+    stopChat();
     try {
         await api("/api/logout", { method: "POST" });
     } catch (error) {
@@ -102,15 +116,13 @@ document.querySelector("[data-logout]").addEventListener("click", async () => {
     }
     if (state.cleanupView) state.cleanupView();
     state.cleanupView = null;
-    state.user = null;
-    updateNavigation();
+    clearUser();
     navigate("/login");
 });
 
 window.addEventListener("hashchange", renderRoute);
 window.addEventListener("auth:expired", () => {
-    state.user = null;
-    updateNavigation();
+    clearUser();
     const route = currentRoute();
     if (route.name !== "login" && route.name !== "register") navigate("/login", true);
 });
@@ -121,6 +133,7 @@ try {
     state.user = null;
 }
 updateNavigation();
+if (state.user) startChat(state.user);
 if (!window.location.hash) {
     navigate(state.user ? "/" : "/login", true);
 } else {

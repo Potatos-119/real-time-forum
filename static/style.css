@@ -642,6 +642,9 @@ iframe{
 .chat-person-name { overflow: hidden; font-size: 0.88rem; font-weight: 600; text-overflow: ellipsis; }
 .chat-person-status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-faint); font-size: 0.75rem; }
 .chat-status-dot.is-online { background: var(--positive); }
+.chat-unread-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+.chat-person .chat-unread-dot { margin-left: auto; }
+.nav-link .chat-unread-dot { display: inline-block; margin-left: 7px; }
 
 .chat-conversation { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: #171615; }
 
@@ -692,6 +695,8 @@ iframe{
     background: #d4775f1a;
 }
 
+.chat-seen { align-self: flex-end; margin: -9px 4px 0; color: var(--text-faint); font-size: 0.72rem; }
+
 .chat-message-meta { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 .chat-message-meta span { color: var(--accent); font-size: 0.74rem; font-weight: 600; }
 .chat-message-meta time { color: var(--text-faint); font-size: 0.68rem; }
@@ -735,6 +740,7 @@ iframe{
 }
 
 .spa-view { flex: 1; min-width: 0; }
+.spa-page { display: contents; }
 .spa-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .spa-page-heading h1 { margin: 0; }
 .spa-filter-form { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, 220px) minmax(140px, 180px) auto; gap: 8px; margin-bottom: 18px; }

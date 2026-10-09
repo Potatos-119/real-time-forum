@@ -57,17 +57,17 @@ export function renderRegister(view) {
                     <label for="register-username">Username</label>
                     <input id="register-username" name="username" minlength="3" maxlength="30" autocomplete="username" required>
                     <div class="register-fields">
-                        <div><label for="register-first">First name</label><input id="register-first" name="firstName" required></div>
-                        <div><label for="register-last">Last name</label><input id="register-last" name="lastName" required></div>
+                        <div><label for="register-first">First name</label><input id="register-first" name="firstName" minlength="2" maxlength="40" autocomplete="given-name" required></div>
+                        <div><label for="register-last">Last name</label><input id="register-last" name="lastName" minlength="2" maxlength="40" autocomplete="family-name" required></div>
                     </div>
                     <div class="register-fields">
                         <div><label for="register-age">Age</label><input id="register-age" name="age" type="number" min="1" max="120" required></div>
-                        <div><label for="register-gender">Gender</label><input id="register-gender" name="gender" maxlength="40" required></div>
+                        <div><label for="register-gender">Gender</label><select id="register-gender" name="gender" required><option value="">Choose...</option><option value="male">Male</option><option value="female">Female</option></select></div>
                     </div>
                     <label for="register-email">Email</label>
                     <input id="register-email" name="email" type="email" autocomplete="email" required>
                     <label for="register-password">Password</label>
-                    <input id="register-password" name="password" type="password" autocomplete="new-password" required>
+                    <input id="register-password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
                     <p class="alert alert-error" data-form-error hidden></p>
                     <button class="btn btn-accent" type="submit">Create account</button>
                 </form>

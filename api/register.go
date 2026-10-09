@@ -13,8 +13,23 @@ import (
 
 var emailRegex = regexp.MustCompile(`(?i)^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 
-// no "@" allowed, so a username can never look like someone's email
-var usernameRegex = regexp.MustCompile(`^[A-Za-z0-9_.-]{3,30}$`)
+// usernames can't have "@" so they don't get mixed up with emails
+var usernameRegex = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{2,29}$`)
+
+// letters in any language, with spaces, dashes and apostrophes inside (Al-Nooh, O'Brien)
+var nameRegex = regexp.MustCompile(`^\p{L}[\p{L} '-]{1,39}$`)
+
+// returns the problem with the password, or "" when it is fine
+func checkPassword(password string) string {
+	if len(password) < 8 {
+		return "password must be at least 8 characters"
+	}
+	// bcrypt max is 72 bytes
+	if len(password) > 72 {
+		return "password is too long"
+	}
+	return ""
+}
 
 type registerRequest struct {
 	Username  string `json:"username"`
@@ -38,20 +53,28 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Username = strings.TrimSpace(req.Username)
-	req.Gender = strings.TrimSpace(req.Gender)
+	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
 	req.FirstName = strings.TrimSpace(req.FirstName)
 	req.LastName = strings.TrimSpace(req.LastName)
-	req.Email = strings.TrimSpace(req.Email)
+	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 
 	if req.Username == "" || req.Gender == "" || req.FirstName == "" || req.LastName == "" || req.Email == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "please fill in all fields")
 		return
 	}
 	if !usernameRegex.MatchString(req.Username) {
-		writeError(w, http.StatusBadRequest, "username must be 3 to 30 letters, numbers, dots, dashes or underscores")
+		writeError(w, http.StatusBadRequest, "username must be 3 to 30 letters, numbers, dots, dashes or underscores, and start with a letter or number")
 		return
 	}
-	if !emailRegex.MatchString(req.Email) {
+	if !nameRegex.MatchString(req.FirstName) || !nameRegex.MatchString(req.LastName) {
+		writeError(w, http.StatusBadRequest, "first and last name must be 2 to 40 letters")
+		return
+	}
+	if req.Gender != "male" && req.Gender != "female" {
+		writeError(w, http.StatusBadRequest, "gender must be male or female")
+		return
+	}
+	if !emailRegex.MatchString(req.Email) || len(req.Email) > 254 {
 		writeError(w, http.StatusBadRequest, "please provide a valid email address")
 		return
 	}
@@ -59,9 +82,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "please provide a valid age")
 		return
 	}
-	// bcrypt cannot hash more than 72 bytes
-	if len(req.Password) > 72 {
-		writeError(w, http.StatusBadRequest, "password is too long")
+	if problem := checkPassword(req.Password); problem != "" {
+		writeError(w, http.StatusBadRequest, problem)
 		return
 	}
 
