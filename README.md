@@ -23,14 +23,35 @@ The database file `test.db` is created the first time you run the project. If yo
 
 ### Using Docker
 
-Build the image and run the container:
+The scripts in the `scripts` folder do the Docker commands for you. Run them from the project folder.
+
+Build the image and start the container (the first time this takes a few minutes):
 
 ```bash
-docker build -t forum .
-docker run -p 8080:8080 forum
+./scripts/start.sh
 ```
 
 Then open http://localhost:8080
+
+Stop the container. Your users and posts are kept for the next start:
+
+```bash
+./scripts/stop.sh
+```
+
+Delete the container and the image. This also deletes the database inside it:
+
+```bash
+./scripts/clean.sh
+```
+
+If you get "permission denied", give the scripts permission to run first:
+
+```bash
+chmod +x scripts/*
+```
+
+After you change the code, run `clean.sh` and then `start.sh` so the image is built again.
 
 ## How to try the chat
 

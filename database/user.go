@@ -61,7 +61,7 @@ func GetUserByIdentifier(identifier string) (*User, error) {
 	// emails have "@" and usernames don't, so check only one column
 	query := "SELECT UUID, username, password FROM users WHERE username = ?"
 	if strings.Contains(identifier, "@") {
-		query = "SELECT UUID, username, password FROM users WHERE email = ?"
+		query = "SELECT UUID, username, password FROM users WHERE email = ? COLLATE NOCASE"
 	}
 
 	err := DB.QueryRow(query, identifier).Scan(&user.UUID, &user.Username, &user.Password)
@@ -117,7 +117,7 @@ func CheckUser(username string, email string) error {
 	var dbUser, dbEmail string
 
 	err := DB.QueryRow(
-		"SELECT username, email FROM users WHERE username = ? OR email = ?",
+		"SELECT username, email FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE",
 		username, email,
 	).Scan(&dbUser, &dbEmail)
 
@@ -127,10 +127,11 @@ func CheckUser(username string, email string) error {
 	if err != nil {
 		return err
 	}
-	if dbUser == username {
+	// EqualFold ignores upper and lower case, so "Nasser" and "nasser" are the same
+	if strings.EqualFold(dbUser, username) {
 		return errors.New("username is already taken")
 	}
-	if dbEmail == email {
+	if strings.EqualFold(dbEmail, email) {
 		return errors.New("email is already taken")
 	}
 

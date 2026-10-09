@@ -32,7 +32,7 @@ export async function renderProfile(view, onUsernameUpdated) {
                     <h2>Change password</h2>
                     <form class="auth-form" data-password-form>
                         <label for="profile-current-password">Current password</label><input id="profile-current-password" type="password" name="currentPassword" autocomplete="current-password" required>
-                        <label for="profile-new-password">New password</label><input id="profile-new-password" type="password" name="newPassword" autocomplete="new-password" required>
+                        <label for="profile-new-password">New password</label><input id="profile-new-password" type="password" name="newPassword" minlength="8" maxlength="72" autocomplete="new-password" required>
                         <p class="alert alert-error" data-form-error hidden></p>
                         <p class="alert alert-success" data-form-success hidden></p>
                         <button class="btn btn-accent" type="submit">Update password</button>

@@ -1,0 +1,13 @@
+# files the image does not need
+.git
+.gitignore
+.dockerignore
+Dockerfile
+PLAN.md
+README.md
+scripts
+.vscode
+.DS_Store
+
+# every machine has its own database, the container makes a new one
+*.db

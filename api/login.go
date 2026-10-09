@@ -27,6 +27,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Identifier = strings.TrimSpace(req.Identifier)
+	if strings.Contains(req.Identifier, "@") {
+		req.Identifier = strings.ToLower(req.Identifier)
+	}
 	if req.Identifier == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "please fill in all fields")
 		return
