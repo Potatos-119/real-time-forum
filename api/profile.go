@@ -94,8 +94,13 @@ func UpdateProfilePasswordHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	userID, _ := r.Context().Value(middleware.UserIDKey).(string)
 	user, err := database.GetUserByUUID(userID)
-	if err != nil || bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(request.CurrentPassword)) != nil {
-		writeError(w, http.StatusUnauthorized, "current password is incorrect")
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	// not 401: the frontend treats 401 as "session expired" and would log the user out
+	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(request.CurrentPassword)) != nil {
+		writeError(w, http.StatusBadRequest, "current password is incorrect")
 		return
 	}
 	hashed, err := bcrypt.GenerateFromPassword([]byte(request.NewPassword), bcrypt.DefaultCost)
