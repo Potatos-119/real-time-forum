@@ -51,17 +51,19 @@ Everything returns JSON. The server checks the `session_token` cookie and answer
 | Nasser | `POST /api/posts/{id}/reactions`, `POST /api/comments/{id}/reactions` | `{reaction: 1 or -1}` |
 | Nasser | `DELETE /api/posts/{id}` | delete own post |
 | Nasser | `GET /api/profile`, `POST /api/profile/username`, `POST /api/profile/password` | profile + account updates |
-| Yousif | `GET /api/users` | `[{id, username, online, lastMessageAt}]`, sorted |
+| Yousif | `GET /api/users` | `[{id, username, online, lastMessageAt, unread, seenId}]`, sorted |
 | Yousif | `GET /api/messages?with={id}&before={msgId}` | 10 messages |
+| Yousif | `POST /api/messages/read` | `{with}` marks that user's messages as read and sends them `{type:"read"}` |
 | Yousif | `GET /ws` | WebSocket upgrade (cookie auth) |
 
 ### WebSocket messages
 - client → server: `{type:"message", to, content}`
 - server → client: `{type:"message", id, from, fromUsername, to, content, createdAt}`
 - server → client: `{type:"presence", userId, online}`
+- server → client: `{type:"read", by, lastReadId}` (the other user has seen your messages up to that id)
 
 ### Where our two parts meet
-- `app.js` mounts chat on `#/chat` and closes its socket when leaving the route
+- `app.js` calls `startChat(user)` after login (or on page load when `/api/me` is valid) and `stopChat()` on logout, so the WebSocket stays open on every page; the chat UI mounts on `#/chat`
 - `index.html` has the shared navigation and `<main id="view">`; chat markup is mounted into that view
 - Logout calls `ws.DisconnectUser(id)` to close that user's sockets
 
@@ -118,14 +120,14 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 
 ### Frontend
 - [x] `chat.js`: connect/reconnect WebSocket and handle message, presence and error events
-- [x] `chat.js`: mount/unmount socket lifecycle when entering/leaving the chat route
+- [x] `chat.js`: one socket for the whole app (`startChat` / `stopChat`); the chat page only attaches its UI to it
 - [x] `chat.js`: people sidebar with online/offline dots and username search
-- [ ] `chat.js`: re-sort the sidebar when a new message arrives
+- [x] `chat.js`: re-sort the sidebar when a new message arrives
 - [x] `chat.js`: click a user → open chat window and load the last 10 messages
 - [x] `chat.js`: send and receive messages over WebSocket
 - [ ] `chat.js`: scroll up → load 10 more with a throttle, a `loading` flag, and stop when fewer than 10 come back (keep the scroll position)
 - [x] `chat.js`: each message shows the date and the sender's username
-- [ ] `chat.js`: notification / unread badge for messages from a closed chat
+- [x] `chat.js`: notification / unread dot for messages from a closed chat (nav link + person row, read state saved in `message_reads`)
 - [ ] `chat.js`: only allow sending to online users
 - [x] `style.css`: chat sidebar + chat window
 
@@ -144,16 +146,16 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 
 ## Testing before the audit
 - [x] `go build ./... && go vet ./...` pass, `go run .` → `http://localhost:8080`
-- [ ] Register a user with all fields
-- [ ] Log in with the username, then with the email
-- [ ] Refresh the page and stay logged in
+- [x] Register a user with all fields
+- [x] Log in with the username, then with the email
+- [x] Refresh the page and stay logged in
 - [ ] Log out from the feed, post and chat pages
 - [x] Not logged in: only login/register reachable, `/api/posts` returns 401
-- [ ] Create a post with 2 categories; it shows in the feed
-- [ ] Comments appear only after clicking a post
-- [ ] Two browsers (normal + incognito): user B shows online for A, offline after closing the tab
-- [ ] Messages arrive instantly both ways without refreshing
-- [ ] Sidebar sorts by last message; users with no messages are alphabetical
+- [x] Create a post with 2 categories; it shows in the feed
+- [x] Comments appear only after clicking a post
+- [x] Two browsers (normal + incognito): user B shows online for A, offline after closing the tab
+- [x] Messages arrive instantly both ways without refreshing
+- [x] Sidebar sorts by last message; users with no messages are alphabetical
 - [ ] 35 messages: scrolling up loads 10 → 20 → 30 → 35, no duplicate requests when scrolling fast (Network tab)
 
 To look inside the database, use the VS Code extension SQLite Viewer (by Florian Klampfer) or the desktop app DB Browser for SQLite.

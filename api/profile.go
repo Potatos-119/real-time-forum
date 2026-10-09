@@ -98,7 +98,7 @@ func UpdateProfilePasswordHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	// not 401: the frontend treats 401 as "session expired" and would log the user out
+	// 400 and not 401, because the frontend logs the user out on any 401
 	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(request.CurrentPassword)) != nil {
 		writeError(w, http.StatusBadRequest, "current password is incorrect")
 		return

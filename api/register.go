@@ -13,7 +13,7 @@ import (
 
 var emailRegex = regexp.MustCompile(`(?i)^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 
-// no "@" allowed, so a username can never look like someone's email
+// usernames can't have "@" so they don't get mixed up with emails
 var usernameRegex = regexp.MustCompile(`^[A-Za-z0-9_.-]{3,30}$`)
 
 type registerRequest struct {
@@ -59,7 +59,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "please provide a valid age")
 		return
 	}
-	// bcrypt cannot hash more than 72 bytes
+	// bcrypt max is 72 bytes
 	if len(req.Password) > 72 {
 		writeError(w, http.StatusBadRequest, "password is too long")
 		return

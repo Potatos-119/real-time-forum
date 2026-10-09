@@ -13,6 +13,8 @@ type chatUserResponse struct {
 	Username      string  `json:"username"`
 	Online        bool    `json:"online"`
 	LastMessageAt *string `json:"lastMessageAt"`
+	Unread        int     `json:"unread"`
+	SeenID        int64   `json:"seenId"`
 }
 
 func UsersHandler(hub *ws.Hub) http.HandlerFunc {
@@ -31,6 +33,8 @@ func UsersHandler(hub *ws.Hub) http.HandlerFunc {
 				Username:      user.Username,
 				Online:        hub.IsOnline(user.UUID),
 				LastMessageAt: user.LastMessageAt,
+				Unread:        user.Unread,
+				SeenID:        user.SeenID,
 			})
 		}
 		writeJSON(w, http.StatusOK, response)

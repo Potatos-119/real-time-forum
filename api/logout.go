@@ -13,7 +13,7 @@ func LogoutHandler(hub *ws.Hub) http.HandlerFunc {
 			return
 		}
 
-		// no RequireAuthAPI here: logging out twice should still answer 200
+		// no auth check here, logging out twice is fine
 		if cookie, err := r.Cookie("session_token"); err == nil {
 			if userID, valid := database.ValidateSession(cookie.Value); valid {
 				hub.DisconnectUser(userID)

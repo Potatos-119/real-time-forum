@@ -58,7 +58,7 @@ func GetUserByUsername(username string) (*User, error) {
 func GetUserByIdentifier(identifier string) (*User, error) {
 	var user User
 
-	// search one column only, so a username can never match another user's email
+	// emails have "@" and usernames don't, so check only one column
 	query := "SELECT UUID, username, password FROM users WHERE username = ?"
 	if strings.Contains(identifier, "@") {
 		query = "SELECT UUID, username, password FROM users WHERE email = ?"
