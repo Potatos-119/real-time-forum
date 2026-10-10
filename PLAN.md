@@ -139,7 +139,7 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 - [x] 3. Chat mounted and cleaned up with SPA route changes
 - [x] 4. Nasser: posts/comments | Yousif: history pagination + throttle + sorting
 - [x] 5. Remove old `templates/` and `pages/`, update README + Dockerfile
-- [ ] 6. Full test pass (below)
+- [x] 6. Full test pass (below)
 - [x] 7. Optional: JS UI for likes and profile
 
 ---
