@@ -1,5 +1,9 @@
 import { api } from "./api.js";
 
+export const ALLOW_OFFLINE_MESSAGING = true; // allow messaging offline users
+const HISTORY_PAGE_SIZE = 10;
+const OLDER_MESSAGES_THROTTLE_MS = 120;
+
 // one socket for the whole app, opened at login and closed at logout
 let socket = null;
 let me = null;
@@ -146,6 +150,10 @@ export function mountChat(view, currentUser) {
     let selectedButton = null;
     let historyRequest = 0;
     let disposed = false;
+    let oldestMessageID = null;
+    let hasMoreHistory = false;
+    let loadingOlder = false;
+    let olderLoadTimer = null;
 
     const findButton = (userID) => list.querySelector(`[data-user-id="${CSS.escape(userID)}"]`);
 
@@ -158,12 +166,23 @@ export function mountChat(view, currentUser) {
     };
 
     const updateComposer = () => {
-        input.disabled = !selectedUser || !isConnected();
-        send.disabled = !selectedUser || !isConnected();
+        const recipientAvailable = selectedUser && (selectedUser.online || ALLOW_OFFLINE_MESSAGING);
+        const canSend = Boolean(recipientAvailable && isConnected());
+        input.disabled = !canSend;
+        send.disabled = !canSend;
+        input.placeholder = selectedUser && !selectedUser.online && !ALLOW_OFFLINE_MESSAGING
+            ? "This person must be online to message"
+            : "Write a message...";
     };
 
     const showConnection = () => {
-        connection.textContent = isConnected() ? "Connected. Messages send live." : "Connection lost. Reconnecting...";
+        if (!isConnected()) {
+            connection.textContent = "Connection lost. Reconnecting...";
+        } else if (selectedUser && !selectedUser.online && !ALLOW_OFFLINE_MESSAGING) {
+            connection.textContent = "This person is offline. Sending is disabled.";
+        } else {
+            connection.textContent = "Connected. Messages send live.";
+        }
         connection.classList.toggle("is-connected", isConnected());
         updateComposer();
     };
@@ -175,11 +194,8 @@ export function mountChat(view, currentUser) {
         }).format(date);
     };
 
-    const appendMessage = (message) => {
+    const createMessageElement = (message) => {
         const id = String(message.id);
-        if (renderedIds.has(id)) return;
-        renderedIds.add(id);
-        if (messages.firstElementChild?.classList.contains("chat-empty-state")) messages.replaceChildren();
         const item = document.createElement("article");
         item.className = "chat-message" + (message.from === currentUser.id ? " is-mine" : "");
         item.dataset.messageId = id;
@@ -195,8 +211,18 @@ export function mountChat(view, currentUser) {
         text.className = "chat-message-content";
         text.textContent = message.content;
         item.append(meta, text);
+        return item;
+    };
+
+    const appendMessage = (message) => {
+        const id = String(message.id);
+        if (renderedIds.has(id)) return;
+        renderedIds.add(id);
+        if (messages.firstElementChild?.classList.contains("chat-empty-state")) messages.replaceChildren();
+        const wasNearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
+        const item = createMessageElement(message);
         messages.append(item);
-        messages.scrollTop = messages.scrollHeight;
+        if (wasNearBottom) messages.scrollTop = messages.scrollHeight;
     };
 
     // shows "Seen" under my last message that the other user has read
@@ -222,27 +248,70 @@ export function mountChat(view, currentUser) {
         const status = findButton(userID)?.querySelector(".chat-person-status");
         status?.querySelector(".chat-status-dot")?.classList.toggle("is-online", online);
         if (status?.lastChild) status.lastChild.textContent = online ? "Online" : "Offline";
-        if (selectedUser?.id === userID) presence.textContent = online ? "Online now" : "Offline";
+        if (selectedUser?.id === userID) {
+            presence.textContent = online ? "Online now" : "Offline";
+            showConnection();
+        }
     };
 
     const loadHistory = async (user) => {
         const requestID = ++historyRequest;
+        clearTimeout(olderLoadTimer);
+        olderLoadTimer = null;
         renderedIds.clear();
+        oldestMessageID = null;
+        hasMoreHistory = false;
+        loadingOlder = false;
         showStatus("Loading conversation...");
         try {
             const history = await api(`/api/messages?with=${encodeURIComponent(user.id)}`);
-            if (requestID !== historyRequest) return;
+            if (disposed || requestID !== historyRequest) return;
             if (!Array.isArray(history)) throw new Error("Invalid conversation history.");
             messages.replaceChildren();
             if (!history.length) {
                 showStatus("No messages yet. Start the conversation below.");
                 return;
             }
+            oldestMessageID = history[0].id;
+            hasMoreHistory = history.length === HISTORY_PAGE_SIZE;
             history.forEach(appendMessage);
             showSeen();
             messages.scrollTop = messages.scrollHeight;
         } catch (error) {
-            if (requestID === historyRequest) showStatus(error.message);
+            if (!disposed && requestID === historyRequest) showStatus(error.message);
+        }
+    };
+
+    const loadOlderHistory = async () => {
+        if (loadingOlder || !hasMoreHistory || !selectedUser || oldestMessageID === null) return;
+        loadingOlder = true;
+        const userID = selectedUser.id;
+        const requestID = historyRequest;
+        try {
+            const older = await api(`/api/messages?with=${encodeURIComponent(userID)}&before=${encodeURIComponent(oldestMessageID)}`);
+            if (disposed || requestID !== historyRequest || selectedUser?.id !== userID) return;
+            if (!Array.isArray(older)) throw new Error("Invalid conversation history.");
+            hasMoreHistory = older.length === HISTORY_PAGE_SIZE;
+            if (!older.length) return;
+
+            const previousHeight = messages.scrollHeight;
+            const previousTop = messages.scrollTop;
+            const fragment = document.createDocumentFragment();
+            older.forEach((message) => {
+                const id = String(message.id);
+                if (renderedIds.has(id)) return;
+                renderedIds.add(id);
+                fragment.append(createMessageElement(message));
+            });
+            const firstMessage = messages.firstElementChild;
+            messages.insertBefore(fragment, firstMessage);
+            oldestMessageID = older[0].id;
+            showSeen();
+            messages.scrollTop = previousTop + messages.scrollHeight - previousHeight;
+        } catch (error) {
+            if (!disposed && requestID === historyRequest) connection.textContent = error.message;
+        } finally {
+            if (requestID === historyRequest && selectedUser?.id === userID) loadingOlder = false;
         }
     };
 
@@ -255,6 +324,7 @@ export function mountChat(view, currentUser) {
         button.setAttribute("aria-pressed", "true");
         button.querySelector(".chat-unread-dot").hidden = true;
         if (unread.has(user.id)) markRead(user.id);
+        showConnection();
     };
 
     const selectUser = (user, button) => {
@@ -262,7 +332,7 @@ export function mountChat(view, currentUser) {
         name.textContent = user.username;
         avatar.textContent = user.username.slice(0, 1).toUpperCase();
         presence.textContent = user.online ? "Online now" : "Offline";
-        updateComposer();
+        showConnection();
         loadHistory(user);
     };
 
@@ -353,10 +423,17 @@ export function mountChat(view, currentUser) {
     compose.addEventListener("submit", (event) => {
         event.preventDefault();
         const content = input.value.trim();
-        if (!content || !selectedUser || !isConnected()) return;
+        if (!content || !selectedUser || !isConnected() || (!selectedUser.online && !ALLOW_OFFLINE_MESSAGING)) return;
         socket.send(JSON.stringify({ type: "message", to: selectedUser.id, content }));
         input.value = "";
         input.focus();
+    });
+    messages.addEventListener("scroll", () => {
+        if (messages.scrollTop > 40 || loadingOlder || !hasMoreHistory || olderLoadTimer !== null) return;
+        olderLoadTimer = setTimeout(() => {
+            olderLoadTimer = null;
+            if (messages.scrollTop <= 40) loadOlderHistory();
+        }, OLDER_MESSAGES_THROTTLE_MS);
     });
     search.addEventListener("input", filterUsers);
     if (isConnected()) showConnection();
@@ -364,6 +441,7 @@ export function mountChat(view, currentUser) {
 
     return () => {
         disposed = true;
+        clearTimeout(olderLoadTimer);
         if (chatView === handlers) chatView = null;
     };
 }

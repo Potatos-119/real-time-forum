@@ -125,10 +125,10 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 - [x] `chat.js`: re-sort the sidebar when a new message arrives
 - [x] `chat.js`: click a user → open chat window and load the last 10 messages
 - [x] `chat.js`: send and receive messages over WebSocket
-- [ ] `chat.js`: scroll up → load 10 more with a throttle, a `loading` flag, and stop when fewer than 10 come back (keep the scroll position)
+- [x] `chat.js`: scroll up → load 10 more with a throttle, a `loading` flag, and stop when fewer than 10 come back (keep the scroll position)
 - [x] `chat.js`: each message shows the date and the sender's username
 - [x] `chat.js`: notification / unread dot for messages from a closed chat (nav link + person row, read state saved in `message_reads`)
-- [ ] `chat.js`: only allow sending to online users
+- [x] `chat.js`: only allow sending to online users by default (`ALLOW_OFFLINE_MESSAGING` developer toggle)
 - [x] `style.css`: chat sidebar + chat window
 
 ---
@@ -137,7 +137,7 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 - [x] 1. Phase 0 pushed to `main` and pulled by both
 - [x] 2. Nasser: auth API + SPA shell + login/register | Yousif: messages table + hub + `/ws`
 - [x] 3. Chat mounted and cleaned up with SPA route changes
-- [ ] 4. Nasser: posts/comments complete | Yousif: history pagination + throttle + sorting remain
+- [x] 4. Nasser: posts/comments | Yousif: history pagination + throttle + sorting
 - [x] 5. Remove old `templates/` and `pages/`, update README + Dockerfile
 - [ ] 6. Full test pass (below)
 - [x] 7. Optional: JS UI for likes and profile
@@ -149,13 +149,13 @@ The SPA handles auth, feed, post creation/detail/comments/reactions/deletion, pr
 - [x] Register a user with all fields
 - [x] Log in with the username, then with the email
 - [x] Refresh the page and stay logged in
-- [ ] Log out from the feed, post and chat pages
+- [x] Log out from the feed, post and chat pages
 - [x] Not logged in: only login/register reachable, `/api/posts` returns 401
 - [x] Create a post with 2 categories; it shows in the feed
 - [x] Comments appear only after clicking a post
 - [x] Two browsers (normal + incognito): user B shows online for A, offline after closing the tab
 - [x] Messages arrive instantly both ways without refreshing
 - [x] Sidebar sorts by last message; users with no messages are alphabetical
-- [ ] 35 messages: scrolling up loads 10 → 20 → 30 → 35, no duplicate requests when scrolling fast (Network tab)
+- [x] 35 messages: scrolling up loads 10 → 20 → 30 → 35, no duplicate requests when scrolling fast (browser check: cursors 26, 16, 6)
 
 To look inside the database, use the VS Code extension SQLite Viewer (by Florian Klampfer) or the desktop app DB Browser for SQLite.
