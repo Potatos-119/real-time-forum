@@ -22,7 +22,7 @@ One person does this on `main` and pushes. The other runs `git pull` before star
 - [x] Add `messages` table: `id, senderId, receiverId, content, createdAt` + index on `(senderId, receiverId, id)`
 - [x] Delete the old db file once (schema changed)
 - [x] Raise session length from 15 min to 24h (`database/session.go` + cookie `MaxAge`)
-- [ ] Both read the folder layout, API list and WebSocket messages below, and say if something should change
+- [x] Both read the folder layout, API list and WebSocket messages below, and say if something should change
 
 ### Folder layout
 ```
