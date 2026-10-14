@@ -194,6 +194,35 @@ export async function renderPost(view, postID) {
         dislikePost.textContent = `Dislike (${post.dislikes})`;
         postActions.append(likePost, dislikePost);
         if (isOwner) {
+            const editPost = document.createElement("button");
+            editPost.className = "btn btn-ghost spa-edit-post";
+            editPost.type = "button";
+            editPost.textContent = "Edit post";
+            postActions.append(editPost);
+            editPost.addEventListener("click", () => {
+                const editForm = document.createElement("form");
+                editForm.className = "auth-form card";
+                editForm.innerHTML = `<label for="edit-post-title">Title</label><input id="edit-post-title" name="title" maxlength="180" required><label for="edit-post-content">Content</label><textarea id="edit-post-content" name="content" rows="7" required></textarea><p class="alert alert-error" data-form-error hidden></p><button class="btn btn-accent" type="submit">Save</button><button class="btn btn-ghost" type="button" data-cancel>Cancel</button>`;
+                editForm.elements.title.value = post.title;
+                editForm.elements.content.value = post.content;
+                const card = page.querySelector(".spa-post-card");
+                card.replaceWith(editForm);
+                editForm.querySelector("[data-cancel]").addEventListener("click", () => editForm.replaceWith(card));
+                editForm.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    const error = editForm.querySelector("[data-form-error]");
+                    try {
+                        await api(`/api/posts/${postID}`, { method: "PUT", body: {
+                            title: editForm.elements.title.value,
+                            content: editForm.elements.content.value,
+                        } });
+                        await renderPost(view, postID);
+                    } catch (requestError) {
+                        error.textContent = requestError.message;
+                        error.hidden = false;
+                    }
+                });
+            });
             const deletePost = document.createElement("button");
             deletePost.className = "btn btn-ghost spa-delete-post";
             deletePost.type = "button";

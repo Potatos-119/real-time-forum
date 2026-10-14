@@ -12,7 +12,7 @@ var DB *sql.DB
 
 func InitDB() error {
 	var err error
-	DB, err = sql.Open("sqlite3", "./test.db")
+	DB, err = sql.Open("sqlite3", "./test.db?_foreign_keys=on")
 	if err != nil {
 		return err
 	}

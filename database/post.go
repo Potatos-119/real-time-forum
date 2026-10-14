@@ -130,6 +130,26 @@ func DeletePost(postID int, ownerUUID string) error {
 	return nil
 }
 
+func UpdatePost(postID int, ownerUUID, title, content string) error {
+	result, err := DB.Exec(
+		"UPDATE posts SET title = ?, content = ? WHERE id = ? AND UUID = ?",
+		title, content, postID, ownerUUID,
+	)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rowsAffected == 0 {
+		return ErrNotFound
+	}
+
+	return nil
+}
+
 func InsertPost(uuid, title, content string) (int64, error) {
 	res, err := DB.Exec(
 		"INSERT INTO posts (UUID, title, content, createdAt) VALUES(?, ?, ?, ?)",

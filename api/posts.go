@@ -124,6 +124,29 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"message": "post deleted"})
 		return
 	}
+	if r.Method == http.MethodPut {
+		userID, _ := r.Context().Value(middleware.UserIDKey).(string)
+		var req createPostRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+		req.Title = strings.TrimSpace(req.Title)
+		req.Content = strings.TrimSpace(req.Content)
+		if req.Title == "" || req.Content == "" {
+			writeError(w, http.StatusBadRequest, "title and content cannot be empty")
+			return
+		}
+		if err := database.UpdatePost(id, userID, req.Title, req.Content); errors.Is(err, database.ErrNotFound) {
+			writeError(w, http.StatusForbidden, "you can only edit your own posts")
+			return
+		} else if err != nil {
+			writeError(w, http.StatusInternalServerError, "could not edit post")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "post updated"})
+		return
+	}
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
