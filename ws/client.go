@@ -100,6 +100,10 @@ func (client *Client) readPump() {
 			client.sendError("recipient not found")
 			continue
 		}
+		if !client.hub.IsOnline(incoming.To) {
+			client.sendError("this user is offline, you can only message online users")
+			continue
+		}
 
 		message, err := database.SaveMessage(client.userID, incoming.To, incoming.Content)
 		if err != nil {

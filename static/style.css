@@ -786,3 +786,35 @@ iframe{
     .spa-page-heading { align-items: start; flex-direction: column; }
     .register-fields { grid-template-columns: 1fr; }
 }
+
+body { overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, p, li, a, span, strong, label, legend, time { overflow-wrap: anywhere; }
+textarea, input, select { max-width: 100%; }
+
+.spa-view, .spa-page, .feed-container, .container, .auth-card, .card,
+.spa-post-card, .comment-item, .comment-section, .profile-setting,
+.tab-panel, .spa-page-heading > div, .chat-conversation-header > div { min-width: 0; max-width: 100%; }
+
+.spa-post-list { grid-template-columns: minmax(0, 1fr); }
+.spa-post-card h2, .spa-post-card h2 a { display: block; overflow-wrap: anywhere; }
+.comment-item p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-meta > * { min-width: 0; }
+.spa-post-meta > span:not(.avatar) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-username { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+.chat-person-name { white-space: nowrap; }
+.chat-conversation-header h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-message { min-width: 0; }
+
+.spa-post-list .spa-post-card h2 a,
+.spa-profile .spa-post-card h2 a,
+.spa-post-list .spa-post-content,
+.spa-profile .spa-post-content {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.spa-post-list .spa-post-card h2 a,
+.spa-profile .spa-post-card h2 a { -webkit-line-clamp: 2; line-clamp: 2; }
+.spa-post-list .spa-post-content,
+.spa-profile .spa-post-content { -webkit-line-clamp: 4; line-clamp: 4; }

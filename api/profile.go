@@ -90,6 +90,12 @@ func UpdateProfilePasswordHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	request.CurrentPassword = strings.TrimSpace(request.CurrentPassword)
+	request.NewPassword = strings.TrimSpace(request.NewPassword)
+	if request.CurrentPassword == "" {
+		writeError(w, http.StatusBadRequest, "please enter your current password")
+		return
+	}
 	if problem := checkPassword(request.NewPassword); problem != "" {
 		writeError(w, http.StatusBadRequest, problem)
 		return

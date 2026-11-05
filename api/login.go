@@ -27,6 +27,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Identifier = strings.TrimSpace(req.Identifier)
+	// passwords are trimmed when saved, so trim here too
+	req.Password = strings.TrimSpace(req.Password)
 	if strings.Contains(req.Identifier, "@") {
 		req.Identifier = strings.ToLower(req.Identifier)
 	}

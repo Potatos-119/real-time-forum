@@ -1,6 +1,6 @@
 import { api } from "./api.js";
 
-export const ALLOW_OFFLINE_MESSAGING = true; // allow messaging offline users
+export const ALLOW_OFFLINE_MESSAGING = false; // only online users can be messaged
 const HISTORY_PAGE_SIZE = 10;
 const OLDER_MESSAGES_THROTTLE_MS = 120;
 

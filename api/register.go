@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -21,12 +23,29 @@ var nameRegex = regexp.MustCompile(`^\p{L}[\p{L} '-]{1,39}$`)
 
 // returns the problem with the password, or "" when it is fine
 func checkPassword(password string) string {
-	if len(password) < 8 {
+	if password == "" {
+		return "password can't be empty or only spaces"
+	}
+	if utf8.RuneCountInString(password) < 8 {
 		return "password must be at least 8 characters"
 	}
 	// bcrypt max is 72 bytes
 	if len(password) > 72 {
 		return "password is too long"
+	}
+	hasLetter, hasDigit := false, false
+	for _, r := range password {
+		switch {
+		case unicode.IsLetter(r):
+			hasLetter = true
+		case unicode.IsDigit(r):
+			hasDigit = true
+		case unicode.IsControl(r):
+			return "password contains invalid characters"
+		}
+	}
+	if !hasLetter || !hasDigit {
+		return "password must contain at least one letter and one number"
 	}
 	return ""
 }
@@ -57,6 +76,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	req.FirstName = strings.TrimSpace(req.FirstName)
 	req.LastName = strings.TrimSpace(req.LastName)
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
+	req.Password = strings.TrimSpace(req.Password)
 
 	if req.Username == "" || req.Gender == "" || req.FirstName == "" || req.LastName == "" || req.Email == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "please fill in all fields")
